@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Gerenciador de Snippets — HTML + Apps Script + Link</title>
+  <style>
+    :root{--bg:#f5f7fb;--card:#ffffff;--accent:#0b76ef;--muted:#657786}
+    *{box-sizing:border-box}
+    body{font-family:Inter, system-ui, -apple-system, Roboto, 'Segoe UI', Arial; background:var(--bg); margin:0; padding:20px}
+    header{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+    h1{font-size:18px;margin:0}
+    .container{max-width:1100px;margin:0 auto}
+    .card{background:var(--card);border-radius:12px;padding:14px;box-shadow:0 6px 18px rgba(20,30,50,0.06)}
+    .grid{display:grid;grid-template-columns:360px 1fr;gap:14px}
+    label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+    input[type=text], textarea, select{width:100%;padding:8px;border-radius:8px;border:1px solid #e6eef9;font-size:14px;background:#fff}
+    textarea{min-height:120px;font-family:monospace;resize:vertical}
+    .row{display:flex;gap:8px}
+    .btn{display:inline-flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;border:0;background:var(--accent);color:white;cursor:pointer}
+    .btn.secondary{background:#e9f2ff;color:var(--accent);border:1px solid #d6eaff}
+    .list{margin-top:12px;max-height:560px;overflow:auto}
+    .item{padding:10px;border-radius:8px;border:1px solid #eef5ff;margin-bottom:8px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+    .meta{flex:1}
+    .meta h3{margin:0;font-size:15px}
+    .meta p{margin:4px 0 0;font-size:13px;color:var(--muted)}
+    .actions{display:flex;flex-direction:column;gap:6px}
+    .small{padding:6px 8px;border-radius:8px;font-size:13px}
+    .open{background:#e9fff2;color:#037f4a;border:1px solid #c9f1dc}
+    .edit{background:#fff6e9;color:#975c00;border:1px solid #ffe9bd}
+    .danger{background:#ffecec;color:#9b1f1f;border:1px solid #ffd6d6}
+    .search{display:flex;gap:8px;margin-bottom:12px}
+    .search input{flex:1}
+    footer{margin-top:14px;text-align:center;color:#8b98a7;font-size:13px}
+    .badge{background:#eef6ff;color:var(--accent);padding:6px 8px;border-radius:999px;font-size:12px}
+    .preview{white-space:pre-wrap;background:#0f1724;color:#e6f0ff;padding:10px;border-radius:8px;overflow:auto;max-height:360px}
+    .controls{display:flex;gap:8px;flex-wrap:wrap}
+    mark{background:yellow;color:black;padding:0 2px;border-radius:2px}
+    @media(max-width:900px){.grid{grid-template-columns:1fr} .container{padding:0 12px}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="card" style="padding:10px 12px;display:flex;align-items:center;gap:12px">
+        <h1>Gerenciador de Snippets</h1>
+        <div style="font-size:13px;color:var(--muted)">Guarde HTML, Apps Script e links — abra rápido quando precisar</div>
+      </div>
+      <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
+        <button class="btn" id="exportBtn">Exportar JSON</button>
+        <button class="btn secondary" id="importBtn">Importar JSON</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <div class="card">
+        <label for="title">Título</label>
+        <input id="title" placeholder="Ex: Formulário de Cadastro" />
+
+        <label for="tags" style="margin-top:8px">Tags (separadas por vírgula)</label>
+        <input id="tags" placeholder="ex: projeto,forms,google" />
+
+        <label for="accessLink" style="margin-top:8px">Link de Acesso</label>
+        <input id="accessLink" placeholder="https://script.google.com/macros/s/...." />
+
+        <label for="htmlCode" style="margin-top:8px">Código HTML</label>
+        <textarea id="htmlCode" placeholder="Cole aqui o código HTML..."></textarea>
+
+        <label for="appsScript" style="margin-top:8px">Código Apps Script</label>
+        <textarea id="appsScript" placeholder="Cole aqui o código do Apps Script..."></textarea>
+
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <button class="btn" id="saveBtn">Salvar / Atualizar</button>
+          <button class="btn secondary" id="newBtn">Limpar formulário</button>
+        </div>
+
+        <div style="margin-top:12px">
+          <label>Pesquisa rápida</label>
+          <div class="search">
+            <input id="query" placeholder="Buscar por título, tag, link ou código" />
+            <select id="filterTags"><option value="">Filtrar por tag</option></select>
+          </div>
+        </div>
+
+        <div class="list card" id="list"></div>
+      </div>
+
+      <div class="card">
+        <div class="row" style="align-items:center;justify-content:space-between;margin-bottom:8px">
+          <div style="display:flex;gap:8px;align-items:center">
+            <div class="badge" id="count">0</div>
+            <div style="font-size:14px;color:var(--muted)">snippets salvos</div>
+          </div>
+        </div>
+
+        <div id="previewArea">
+          <div style="font-size:13px;color:var(--muted);margin-bottom:6px">Preview (HTML + Apps Script):</div>
+          <div class="preview" id="previewContent">Selecione um snippet à esquerda para ver o conteúdo.</div>
+        </div>
+
+      </div>
+    </div>
+
+    <footer>
+      Dica: a busca agora encontra também trechos de código dentro do HTML e do Apps Script.
+    </footer>
+  </div>
+
+<script>
+  const STORAGE_KEY = 'snippets_v2';
+  let snippets = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+  let editingId = null;
+
+  const elems = {
+    title: document.getElementById('title'),
+    tags: document.getElementById('tags'),
+    accessLink: document.getElementById('accessLink'),
+    htmlCode: document.getElementById('htmlCode'),
+    appsScript: document.getElementById('appsScript'),
+    saveBtn: document.getElementById('saveBtn'),
+    newBtn: document.getElementById('newBtn'),
+    list: document.getElementById('list'),
+    count: document.getElementById('count'),
+    query: document.getElementById('query'),
+    filterTags: document.getElementById('filterTags'),
+    previewContent: document.getElementById('previewContent'),
+    exportBtn: document.getElementById('exportBtn'),
+    importBtn: document.getElementById('importBtn')
+  };
+
+  function saveStorage(){
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(snippets));
+    renderList(elems.query.value);
+  }
+
+  function uid(){return Date.now().toString(36) + Math.random().toString(36).slice(2,8)}
+
+  function clearForm(){
+    editingId = null;
+    elems.title.value = '';
+    elems.tags.value = '';
+    elems.accessLink.value = '';
+    elems.htmlCode.value = '';
+    elems.appsScript.value = '';
+    elems.saveBtn.textContent = 'Salvar / Atualizar';
+  }
+
+  function addOrUpdate(){
+    const data = {
+      id: editingId || uid(),
+      title: elems.title.value.trim() || '(sem título)',
+      tags: elems.tags.value.split(',').map(t=>t.trim()).filter(Boolean),
+      accessLink: elems.accessLink.value.trim(),
+      htmlCode: elems.htmlCode.value,
+      appsScript: elems.appsScript.value,
+      updatedAt: new Date().toISOString()
+    };
+
+    if(editingId){ snippets = snippets.map(s => s.id === editingId ? data : s); }
+    else { snippets.unshift(data); }
+
+    saveStorage();
+    clearForm();
+  }
+
+  function highlight(text, query){
+    if(!query) return text;
+    const regex = new RegExp(`(${query.replace(/[.*+?^${}()|[\\]\\]/g, '\\$&')})`, 'gi');
+    return text.replace(regex, '<mark>$1</mark>');
+  }
+
+  function renderList(filterQuery=''){
+    elems.list.innerHTML = '';
+    const q = filterQuery.toLowerCase();
+
+    const filtered = snippets.filter(s => {
+      if(!q) return true;
+      return (s.title + ' ' + (s.tags||[]).join(' ') + ' ' + (s.accessLink||'') + ' ' + (s.htmlCode||'') + ' ' + (s.appsScript||''))
+        .toLowerCase().includes(q);
+    });
+
+    elems.count.textContent = filtered.length;
+
+    const allTags = new Set(); snippets.forEach(s=> (s.tags||[]).forEach(t=>allTags.add(t)));
+    elems.filterTags.innerHTML = '<option value="">Filtrar por tag</option>' + [...allTags].map(t=>`<option value="${t}">${t}</option>`).join('');
+
+    filtered.forEach(s => {
+      const item = document.createElement('div'); item.className = 'item';
+      const meta = document.createElement('div'); meta.className = 'meta';
+      const title = document.createElement('h3'); title.innerHTML = highlight(s.title, filterQuery);
+      const p = document.createElement('p'); p.innerHTML = `${s.tags && s.tags.length ? ('<strong>Tags:</strong> ' + highlight(s.tags.join(', '), filterQuery)+ ' — ') : '' } ${s.accessLink ? ('<strong>Link:</strong> <a href="'+s.accessLink+'" target="_blank">abrir</a>') : '' }`;
+      meta.appendChild(title); meta.appendChild(p);
+
+      const actions = document.createElement('div'); actions.className='actions';
+      const editBtn = document.createElement('button'); editBtn.className='small edit'; editBtn.textContent='Editar';
+      editBtn.onclick = () => loadToEdit(s.id);
+
+      const delBtn = document.createElement('button'); delBtn.className='small danger'; delBtn.textContent='Remover';
+      delBtn.onclick = () => { if(confirm('Remover este snippet?')){ snippets = snippets.filter(x=>x.id!==s.id); saveStorage(); } };
+
+      actions.appendChild(editBtn); actions.appendChild(delBtn);
+      item.appendChild(meta); item.appendChild(actions);
+      elems.list.appendChild(item);
+    });
+
+    if(filtered.length===0){ elems.list.innerHTML = '<div style="padding:12px;color:var(--muted)">Nenhum snippet encontrado.</div>'; }
+  }
+
+  function loadToEdit(id){
+    const s = snippets.find(x=>x.id===id); if(!s) return;
+    editingId = s.id;
+    elems.title.value = s.title;
+    elems.tags.value = (s.tags||[]).join(', ');
+    elems.accessLink.value = s.accessLink || '';
+    elems.htmlCode.value = s.htmlCode || '';
+    elems.appsScript.value = s.appsScript || '';
+    elems.saveBtn.textContent = 'Atualizar';
+    elems.previewContent.textContent = `Título: ${s.title}\nTags: ${s.tags.join(', ')}\n\n--- HTML ---\n${s.htmlCode}\n\n--- APPS SCRIPT ---\n${s.appsScript}`;
+  }
+
+  elems.saveBtn.addEventListener('click', addOrUpdate);
+  elems.newBtn.addEventListener('click', clearForm);
+  elems.query.addEventListener('input', e=> renderList(e.target.value));
+  elems.filterTags.addEventListener('change', e=> {
+    const tag = e.target.value; if(!tag) renderList(elems.query.value); else renderList(tag);
+  });
+  elems.exportBtn.addEventListener('click', ()=>{
+    const data = JSON.stringify(snippets, null, 2);
+    const blob = new Blob([data], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = 'snippets_backup.json'; a.click();
+    URL.revokeObjectURL(url);
+  });
+  elems.importBtn.addEventListener('click', ()=>{
+    const inp = document.createElement('input'); inp.type='file'; inp.accept='.json';
+    inp.onchange = e => {
+      const file = e.target.files[0]; if(!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try{
+          const imported = JSON.parse(ev.target.result);
+          if(!Array.isArray(imported)) throw new Error('Formato inválido');
+          snippets = imported;
+          saveStorage();
+          alert('Importação concluída');
+        }catch(err){ alert('Erro ao importar: ' + err.message); }
+      };
+      reader.readAsText(file);
+    };
+    inp.click();
+  });
+
+  renderList();
+</script>
+</body>
+</html>
