@@ -3,254 +3,998 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Gerenciador de Snippets — HTML + Apps Script + Link</title>
+  <title>Gerenciador de Snippets Pro</title>
   <style>
-    :root{--bg:#f5f7fb;--card:#ffffff;--accent:#0b76ef;--muted:#657786}
-    *{box-sizing:border-box}
-    body{font-family:Inter, system-ui, -apple-system, Roboto, 'Segoe UI', Arial; background:var(--bg); margin:0; padding:20px}
-    header{display:flex;align-items:center;gap:12px;margin-bottom:16px}
-    h1{font-size:18px;margin:0}
-    .container{max-width:1100px;margin:0 auto}
-    .card{background:var(--card);border-radius:12px;padding:14px;box-shadow:0 6px 18px rgba(20,30,50,0.06)}
-    .grid{display:grid;grid-template-columns:360px 1fr;gap:14px}
-    label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
-    input[type=text], textarea, select{width:100%;padding:8px;border-radius:8px;border:1px solid #e6eef9;font-size:14px;background:#fff}
-    textarea{min-height:120px;font-family:monospace;resize:vertical}
-    .row{display:flex;gap:8px}
-    .btn{display:inline-flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;border:0;background:var(--accent);color:white;cursor:pointer}
-    .btn.secondary{background:#e9f2ff;color:var(--accent);border:1px solid #d6eaff}
-    .list{margin-top:12px;max-height:560px;overflow:auto}
-    .item{padding:10px;border-radius:8px;border:1px solid #eef5ff;margin-bottom:8px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-    .meta{flex:1}
-    .meta h3{margin:0;font-size:15px}
-    .meta p{margin:4px 0 0;font-size:13px;color:var(--muted)}
-    .actions{display:flex;flex-direction:column;gap:6px}
-    .small{padding:6px 8px;border-radius:8px;font-size:13px}
-    .open{background:#e9fff2;color:#037f4a;border:1px solid #c9f1dc}
-    .edit{background:#fff6e9;color:#975c00;border:1px solid #ffe9bd}
-    .danger{background:#ffecec;color:#9b1f1f;border:1px solid #ffd6d6}
-    .search{display:flex;gap:8px;margin-bottom:12px}
-    .search input{flex:1}
-    footer{margin-top:14px;text-align:center;color:#8b98a7;font-size:13px}
-    .badge{background:#eef6ff;color:var(--accent);padding:6px 8px;border-radius:999px;font-size:12px}
-    .preview{white-space:pre-wrap;background:#0f1724;color:#e6f0ff;padding:10px;border-radius:8px;overflow:auto;max-height:360px}
-    .controls{display:flex;gap:8px;flex-wrap:wrap}
-    mark{background:yellow;color:black;padding:0 2px;border-radius:2px}
-    @media(max-width:900px){.grid{grid-template-columns:1fr} .container{padding:0 12px}}
+    :root{
+      --bg:#0f172a;
+      --bg-secondary:#1e293b;
+      --card:#1e293b;
+      --card-hover:#334155;
+      --accent:#3b82f6;
+      --accent-hover:#2563eb;
+      --muted:#94a3b8;
+      --text:#f1f5f9;
+      --border:#334155;
+      --success:#10b981;
+      --warning:#f59e0b;
+      --danger:#ef4444;
+    }
+    [data-theme="light"]{
+      --bg:#f8fafc;
+      --bg-secondary:#f1f5f9;
+      --card:#ffffff;
+      --card-hover:#f8fafc;
+      --accent:#3b82f6;
+      --accent-hover:#2563eb;
+      --muted:#64748b;
+      --text:#0f172a;
+      --border:#e2e8f0;
+      --success:#10b981;
+      --warning:#f59e0b;
+      --danger:#ef4444;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{
+      font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+      background:var(--bg);
+      color:var(--text);
+      padding:20px;
+      transition:background 0.3s, color 0.3s;
+    }
+    .container{max-width:1400px;margin:0 auto}
+    
+    /* Header */
+    header{
+      background:var(--card);
+      border-radius:16px;
+      padding:20px 24px;
+      margin-bottom:24px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:20px;
+      border:1px solid var(--border);
+      flex-wrap:wrap;
+    }
+    .header-left{display:flex;align-items:center;gap:16px}
+    h1{font-size:24px;font-weight:700}
+    .subtitle{font-size:14px;color:var(--muted)}
+    .header-right{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    
+    /* Buttons */
+    .btn{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:10px 16px;
+      border-radius:10px;
+      border:none;
+      background:var(--accent);
+      color:white;
+      cursor:pointer;
+      font-size:14px;
+      font-weight:500;
+      transition:all 0.2s;
+    }
+    .btn:hover{background:var(--accent-hover);transform:translateY(-1px)}
+    .btn:active{transform:translateY(0)}
+    .btn.secondary{background:var(--card-hover);color:var(--text);border:1px solid var(--border)}
+    .btn.secondary:hover{background:var(--bg-secondary)}
+    .btn.small{padding:6px 12px;font-size:13px}
+    .btn.success{background:var(--success)}
+    .btn.warning{background:var(--warning)}
+    .btn.danger{background:var(--danger)}
+    .btn.icon{padding:10px;border-radius:10px}
+    
+    /* Grid Layout */
+    .grid{display:grid;grid-template-columns:420px 1fr;gap:20px}
+    
+    /* Cards */
+    .card{
+      background:var(--card);
+      border-radius:16px;
+      padding:20px;
+      border:1px solid var(--border);
+    }
+    
+    /* Form Elements */
+    label{
+      display:block;
+      font-size:13px;
+      color:var(--muted);
+      margin-bottom:8px;
+      font-weight:500;
+      margin-top:16px;
+    }
+    label:first-of-type{margin-top:0}
+    input[type=text], textarea, select{
+      width:100%;
+      padding:10px 14px;
+      border-radius:10px;
+      border:1px solid var(--border);
+      font-size:14px;
+      background:var(--bg-secondary);
+      color:var(--text);
+      transition:border 0.2s, background 0.2s;
+    }
+    input[type=text]:focus, textarea:focus, select:focus{
+      outline:none;
+      border-color:var(--accent);
+      background:var(--card);
+    }
+    textarea{
+      min-height:100px;
+      font-family:'Fira Code','Cascadia Code',monospace;
+      font-size:13px;
+      resize:vertical;
+      line-height:1.5;
+    }
+    
+    /* Search & Filters */
+    .search-section{margin-top:20px}
+    .search-row{display:flex;gap:10px;margin-bottom:10px}
+    .search-row input{flex:1}
+    .filter-row{display:flex;gap:10px;flex-wrap:wrap}
+    .filter-row select{flex:1;min-width:150px}
+    
+    /* Snippet List */
+    .list{
+      margin-top:16px;
+      max-height:calc(100vh - 480px);
+      overflow-y:auto;
+      padding-right:8px;
+    }
+    .list::-webkit-scrollbar{width:8px}
+    .list::-webkit-scrollbar-track{background:var(--bg-secondary);border-radius:10px}
+    .list::-webkit-scrollbar-thumb{background:var(--border);border-radius:10px}
+    .list::-webkit-scrollbar-thumb:hover{background:var(--muted)}
+    
+    .item{
+      padding:14px;
+      border-radius:12px;
+      border:1px solid var(--border);
+      margin-bottom:10px;
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      gap:12px;
+      transition:all 0.2s;
+      cursor:pointer;
+      background:var(--card);
+    }
+    .item:hover{
+      background:var(--card-hover);
+      border-color:var(--accent);
+      transform:translateX(4px);
+    }
+    .item.selected{
+      border-color:var(--accent);
+      background:var(--card-hover);
+    }
+    .meta{flex:1;min-width:0}
+    .meta h3{
+      margin:0;
+      font-size:15px;
+      font-weight:600;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      white-space:nowrap;
+    }
+    .meta p{
+      margin:6px 0 0;
+      font-size:12px;
+      color:var(--muted);
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+    }
+    .actions{display:flex;gap:6px}
+    
+    /* Badges */
+    .badge{
+      background:var(--accent);
+      color:white;
+      padding:4px 10px;
+      border-radius:20px;
+      font-size:12px;
+      font-weight:600;
+    }
+    .tag{
+      background:var(--bg-secondary);
+      color:var(--text);
+      padding:3px 8px;
+      border-radius:6px;
+      font-size:11px;
+      border:1px solid var(--border);
+    }
+    
+    /* Preview */
+    .preview-header{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:16px;
+    }
+    .preview-tabs{display:flex;gap:8px;margin-bottom:16px}
+    .tab{
+      padding:8px 16px;
+      border-radius:8px;
+      border:1px solid var(--border);
+      background:var(--bg-secondary);
+      cursor:pointer;
+      font-size:13px;
+      transition:all 0.2s;
+    }
+    .tab.active{
+      background:var(--accent);
+      color:white;
+      border-color:var(--accent);
+    }
+    .tab:hover:not(.active){background:var(--card-hover)}
+    .preview{
+      white-space:pre-wrap;
+      background:var(--bg-secondary);
+      color:var(--text);
+      padding:16px;
+      border-radius:12px;
+      overflow:auto;
+      max-height:calc(100vh - 360px);
+      font-family:'Fira Code','Cascadia Code',monospace;
+      font-size:13px;
+      line-height:1.6;
+      border:1px solid var(--border);
+    }
+    
+    /* Stats */
+    .stats{
+      display:flex;
+      gap:16px;
+      margin-bottom:16px;
+      flex-wrap:wrap;
+    }
+    .stat-card{
+      flex:1;
+      min-width:150px;
+      background:var(--bg-secondary);
+      padding:16px;
+      border-radius:12px;
+      border:1px solid var(--border);
+    }
+    .stat-value{font-size:28px;font-weight:700;color:var(--accent)}
+    .stat-label{font-size:12px;color:var(--muted);margin-top:4px}
+    
+    /* Toast */
+    .toast{
+      position:fixed;
+      bottom:24px;
+      right:24px;
+      background:var(--card);
+      border:1px solid var(--border);
+      padding:16px 20px;
+      border-radius:12px;
+      box-shadow:0 10px 40px rgba(0,0,0,0.3);
+      display:none;
+      align-items:center;
+      gap:12px;
+      z-index:1000;
+      animation:slideIn 0.3s;
+    }
+    .toast.show{display:flex}
+    @keyframes slideIn{from{transform:translateX(400px);opacity:0}to{transform:translateX(0);opacity:1}}
+    
+    /* Loading */
+    .loading{
+      text-align:center;
+      padding:40px;
+      color:var(--muted);
+    }
+    .spinner{
+      border:3px solid var(--border);
+      border-top:3px solid var(--accent);
+      border-radius:50%;
+      width:40px;
+      height:40px;
+      animation:spin 1s linear infinite;
+      margin:0 auto 16px;
+    }
+    @keyframes spin{to{transform:rotate(360deg)}}
+    
+    mark{background:#fbbf24;color:#000;padding:0 3px;border-radius:3px}
+    
+    /* Sorting */
+    .sort-btn{
+      background:var(--bg-secondary);
+      border:1px solid var(--border);
+      padding:8px 12px;
+      border-radius:8px;
+      cursor:pointer;
+      font-size:13px;
+      color:var(--text);
+      display:flex;
+      align-items:center;
+      gap:6px;
+    }
+    .sort-btn:hover{background:var(--card-hover)}
+    .sort-btn.active{border-color:var(--accent);color:var(--accent)}
+    
+    /* Categories */
+    .category-selector{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      margin-top:16px;
+    }
+    .category-chip{
+      padding:6px 12px;
+      border-radius:20px;
+      border:1px solid var(--border);
+      background:var(--bg-secondary);
+      cursor:pointer;
+      font-size:12px;
+      transition:all 0.2s;
+    }
+    .category-chip:hover{background:var(--card-hover)}
+    .category-chip.active{
+      background:var(--accent);
+      color:white;
+      border-color:var(--accent);
+    }
+    
+    footer{
+      margin-top:24px;
+      text-align:center;
+      color:var(--muted);
+      font-size:13px;
+      padding:16px;
+    }
+    
+    @media(max-width:1200px){
+      .grid{grid-template-columns:1fr}
+      .header-right{width:100%}
+    }
   </style>
 </head>
-<body>
+<body data-theme="dark">
   <div class="container">
     <header>
-      <div class="card" style="padding:10px 12px;display:flex;align-items:center;gap:12px">
-        <h1>Gerenciador de Snippets</h1>
-        <div style="font-size:13px;color:var(--muted)">Guarde HTML, Apps Script e links — abra rápido quando precisar</div>
+      <div class="header-left">
+        <div>
+          <h1>📦 Gerenciador de Snippets Pro</h1>
+          <div class="subtitle">Organize HTML, Apps Script e Links com poder total</div>
+        </div>
       </div>
-      <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
-        <button class="btn" id="exportBtn">Exportar JSON</button>
-        <button class="btn secondary" id="importBtn">Importar JSON</button>
+      <div class="header-right">
+        <button class="btn icon secondary" id="themeToggle" title="Alternar tema">🌓</button>
+        <button class="btn secondary" id="exportBtn">⬇️ Exportar</button>
+        <button class="btn secondary" id="importBtn">⬆️ Importar</button>
+        <button class="btn danger small" id="clearAllBtn">🗑️ Limpar Tudo</button>
       </div>
     </header>
 
+    <div class="stats">
+      <div class="stat-card">
+        <div class="stat-value" id="totalCount">0</div>
+        <div class="stat-label">Total de Snippets</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="tagCount">0</div>
+        <div class="stat-label">Tags Únicas</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="categoryCount">0</div>
+        <div class="stat-label">Categorias</div>
+      </div>
+    </div>
+
     <div class="grid">
+      <!-- Form Section -->
       <div class="card">
-        <label for="title">Título</label>
-        <input id="title" placeholder="Ex: Formulário de Cadastro" />
+        <h2 style="font-size:18px;margin-bottom:16px">✏️ Editor de Snippet</h2>
+        
+        <label for="title">Título *</label>
+        <input id="title" placeholder="Ex: Formulário de Cadastro de Usuários" />
 
-        <label for="tags" style="margin-top:8px">Tags (separadas por vírgula)</label>
-        <input id="tags" placeholder="ex: projeto,forms,google" />
+        <label for="category">Categoria</label>
+        <select id="category">
+          <option value="">Selecione uma categoria</option>
+          <option value="Frontend">Frontend</option>
+          <option value="Backend">Backend</option>
+          <option value="API">API</option>
+          <option value="Forms">Formulários</option>
+          <option value="Dashboard">Dashboard</option>
+          <option value="Automation">Automação</option>
+          <option value="Utils">Utilidades</option>
+          <option value="Other">Outros</option>
+        </select>
 
-        <label for="accessLink" style="margin-top:8px">Link de Acesso</label>
-        <input id="accessLink" placeholder="https://script.google.com/macros/s/...." />
+        <label for="tags">Tags (separadas por vírgula)</label>
+        <input id="tags" placeholder="ex: google-forms, validação, email" />
 
-        <label for="htmlCode" style="margin-top:8px">Código HTML</label>
-        <textarea id="htmlCode" placeholder="Cole aqui o código HTML..."></textarea>
+        <label for="accessLink">🔗 Link de Acesso</label>
+        <input id="accessLink" placeholder="https://script.google.com/..." />
 
-        <label for="appsScript" style="margin-top:8px">Código Apps Script</label>
-        <textarea id="appsScript" placeholder="Cole aqui o código do Apps Script..."></textarea>
+        <label for="htmlCode">📄 Código HTML</label>
+        <textarea id="htmlCode" placeholder="Cole seu código HTML aqui..."></textarea>
 
-        <div style="display:flex;gap:8px;margin-top:10px">
-          <button class="btn" id="saveBtn">Salvar / Atualizar</button>
-          <button class="btn secondary" id="newBtn">Limpar formulário</button>
+        <label for="appsScript">⚙️ Código Apps Script</label>
+        <textarea id="appsScript" placeholder="Cole seu código Apps Script aqui..."></textarea>
+
+        <label for="notes">📝 Notas/Descrição</label>
+        <textarea id="notes" placeholder="Adicione observações sobre este snippet..." style="min-height:60px"></textarea>
+
+        <div style="display:flex;gap:10px;margin-top:20px">
+          <button class="btn" id="saveBtn">💾 Salvar</button>
+          <button class="btn secondary" id="newBtn">➕ Novo</button>
+          <button class="btn warning" id="duplicateBtn" style="display:none">📋 Duplicar</button>
         </div>
 
-        <div style="margin-top:12px">
-          <label>Pesquisa rápida</label>
-          <div class="search">
-            <input id="query" placeholder="Buscar por título, tag, link ou código" />
-            <select id="filterTags"><option value="">Filtrar por tag</option></select>
+        <!-- Search & Filters -->
+        <div class="search-section">
+          <label>🔍 Busca e Filtros</label>
+          <div class="search-row">
+            <input id="query" placeholder="Buscar em título, tags, código..." />
+            <button class="btn secondary small" id="clearSearchBtn">✕</button>
+          </div>
+          <div class="filter-row">
+            <select id="filterCategory">
+              <option value="">Todas categorias</option>
+            </select>
+            <select id="filterTags">
+              <option value="">Todas tags</option>
+            </select>
+            <div class="sort-btn" id="sortBtn">
+              <span>⬇️</span>
+              <span id="sortLabel">Mais recentes</span>
+            </div>
+          </div>
+          
+          <div class="category-selector" id="categoryChips"></div>
+        </div>
+
+        <!-- List -->
+        <div class="list" id="list">
+          <div class="loading">
+            <div class="spinner"></div>
+            Carregando snippets...
           </div>
         </div>
-
-        <div class="list card" id="list"></div>
       </div>
 
+      <!-- Preview Section -->
       <div class="card">
-        <div class="row" style="align-items:center;justify-content:space-between;margin-bottom:8px">
-          <div style="display:flex;gap:8px;align-items:center">
-            <div class="badge" id="count">0</div>
-            <div style="font-size:14px;color:var(--muted)">snippets salvos</div>
+        <div class="preview-header">
+          <h2 style="font-size:18px">👁️ Preview</h2>
+          <div style="display:flex;gap:8px">
+            <button class="btn small secondary" id="copyAllBtn" style="display:none">📋 Copiar Tudo</button>
+            <button class="btn small secondary" id="openLinkBtn" style="display:none">🔗 Abrir Link</button>
           </div>
         </div>
 
-        <div id="previewArea">
-          <div style="font-size:13px;color:var(--muted);margin-bottom:6px">Preview (HTML + Apps Script):</div>
-          <div class="preview" id="previewContent">Selecione um snippet à esquerda para ver o conteúdo.</div>
+        <div class="preview-tabs">
+          <div class="tab active" data-tab="all">Tudo</div>
+          <div class="tab" data-tab="html">HTML</div>
+          <div class="tab" data-tab="script">Apps Script</div>
+          <div class="tab" data-tab="info">Informações</div>
         </div>
 
+        <div class="preview" id="previewContent">
+          <div style="color:var(--muted);text-align:center;padding:40px">
+            Selecione um snippet à esquerda para visualizar
+          </div>
+        </div>
       </div>
     </div>
 
     <footer>
-      Dica: a busca agora encontra também trechos de código dentro do HTML e do Apps Script.
+      💡 Dica: Use Ctrl+F para buscar dentro do código • Todos os dados são salvos automaticamente
     </footer>
   </div>
 
+  <div class="toast" id="toast">
+    <span id="toastMessage"></span>
+  </div>
+
 <script>
-  const STORAGE_KEY = 'snippets_v2';
-  let snippets = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+  // Storage & State
+  let snippets = [];
   let editingId = null;
+  let selectedId = null;
+  let currentTab = 'all';
+  let sortOrder = 'newest'; // newest, oldest, alpha, category
 
   const elems = {
     title: document.getElementById('title'),
+    category: document.getElementById('category'),
     tags: document.getElementById('tags'),
     accessLink: document.getElementById('accessLink'),
     htmlCode: document.getElementById('htmlCode'),
     appsScript: document.getElementById('appsScript'),
+    notes: document.getElementById('notes'),
     saveBtn: document.getElementById('saveBtn'),
     newBtn: document.getElementById('newBtn'),
+    duplicateBtn: document.getElementById('duplicateBtn'),
     list: document.getElementById('list'),
-    count: document.getElementById('count'),
     query: document.getElementById('query'),
+    filterCategory: document.getElementById('filterCategory'),
     filterTags: document.getElementById('filterTags'),
     previewContent: document.getElementById('previewContent'),
     exportBtn: document.getElementById('exportBtn'),
-    importBtn: document.getElementById('importBtn')
+    importBtn: document.getElementById('importBtn'),
+    clearAllBtn: document.getElementById('clearAllBtn'),
+    themeToggle: document.getElementById('themeToggle'),
+    totalCount: document.getElementById('totalCount'),
+    tagCount: document.getElementById('tagCount'),
+    categoryCount: document.getElementById('categoryCount'),
+    sortBtn: document.getElementById('sortBtn'),
+    sortLabel: document.getElementById('sortLabel'),
+    clearSearchBtn: document.getElementById('clearSearchBtn'),
+    copyAllBtn: document.getElementById('copyAllBtn'),
+    openLinkBtn: document.getElementById('openLinkBtn'),
+    categoryChips: document.getElementById('categoryChips')
   };
 
-  function saveStorage(){
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(snippets));
-    renderList(elems.query.value);
+  // Toast notification
+  function showToast(message, duration = 3000){
+    const toast = document.getElementById('toast');
+    document.getElementById('toastMessage').textContent = message;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), duration);
+  }
+
+  // Load snippets from storage
+  async function loadSnippets(){
+    try {
+      const result = await window.storage.list('snippet:');
+      if(result && result.keys){
+        const loaded = [];
+        for(const key of result.keys){
+          try {
+            const data = await window.storage.get(key);
+            if(data && data.value){
+              loaded.push(JSON.parse(data.value));
+            }
+          } catch(e){ console.error('Error loading', key, e); }
+        }
+        snippets = loaded;
+      }
+    } catch(e){
+      console.error('Error listing snippets:', e);
+      snippets = [];
+    }
+    renderList();
+    updateStats();
+  }
+
+  // Save snippet to storage
+  async function saveSnippet(snippet){
+    try {
+      await window.storage.set(`snippet:${snippet.id}`, JSON.stringify(snippet));
+      return true;
+    } catch(e){
+      console.error('Error saving snippet:', e);
+      showToast('❌ Erro ao salvar snippet');
+      return false;
+    }
+  }
+
+  // Delete snippet from storage
+  async function deleteSnippet(id){
+    try {
+      await window.storage.delete(`snippet:${id}`);
+      return true;
+    } catch(e){
+      console.error('Error deleting snippet:', e);
+      return false;
+    }
   }
 
   function uid(){return Date.now().toString(36) + Math.random().toString(36).slice(2,8)}
 
   function clearForm(){
     editingId = null;
+    selectedId = null;
     elems.title.value = '';
+    elems.category.value = '';
     elems.tags.value = '';
     elems.accessLink.value = '';
     elems.htmlCode.value = '';
     elems.appsScript.value = '';
-    elems.saveBtn.textContent = 'Salvar / Atualizar';
+    elems.notes.value = '';
+    elems.saveBtn.innerHTML = '💾 Salvar';
+    elems.duplicateBtn.style.display = 'none';
+    elems.previewContent.innerHTML = '<div style="color:var(--muted);text-align:center;padding:40px">Selecione um snippet à esquerda</div>';
+    elems.copyAllBtn.style.display = 'none';
+    elems.openLinkBtn.style.display = 'none';
   }
 
-  function addOrUpdate(){
+  async function addOrUpdate(){
+    if(!elems.title.value.trim()){
+      showToast('⚠️ Título é obrigatório');
+      return;
+    }
+
     const data = {
       id: editingId || uid(),
-      title: elems.title.value.trim() || '(sem título)',
+      title: elems.title.value.trim(),
+      category: elems.category.value || 'Other',
       tags: elems.tags.value.split(',').map(t=>t.trim()).filter(Boolean),
       accessLink: elems.accessLink.value.trim(),
       htmlCode: elems.htmlCode.value,
       appsScript: elems.appsScript.value,
-      updatedAt: new Date().toISOString()
+      notes: elems.notes.value.trim(),
+      updatedAt: new Date().toISOString(),
+      createdAt: editingId ? snippets.find(s=>s.id===editingId)?.createdAt : new Date().toISOString()
     };
 
-    if(editingId){ snippets = snippets.map(s => s.id === editingId ? data : s); }
-    else { snippets.unshift(data); }
+    const success = await saveSnippet(data);
+    if(!success) return;
 
-    saveStorage();
+    if(editingId){
+      snippets = snippets.map(s => s.id === editingId ? data : s);
+      showToast('✅ Snippet atualizado');
+    } else {
+      snippets.unshift(data);
+      showToast('✅ Snippet criado');
+    }
+
     clearForm();
+    renderList();
+    updateStats();
   }
 
   function highlight(text, query){
     if(!query) return text;
-    const regex = new RegExp(`(${query.replace(/[.*+?^${}()|[\\]\\]/g, '\\$&')})`, 'gi');
+    const regex = new RegExp(`(${query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
     return text.replace(regex, '<mark>$1</mark>');
   }
 
-  function renderList(filterQuery=''){
-    elems.list.innerHTML = '';
-    const q = filterQuery.toLowerCase();
+  function sortSnippets(arr){
+    const sorted = [...arr];
+    switch(sortOrder){
+      case 'oldest': return sorted.reverse();
+      case 'alpha': return sorted.sort((a,b)=>a.title.localeCompare(b.title));
+      case 'category': return sorted.sort((a,b)=>(a.category||'').localeCompare(b.category||''));
+      default: return sorted; // newest (default order)
+    }
+  }
 
-    const filtered = snippets.filter(s => {
-      if(!q) return true;
-      return (s.title + ' ' + (s.tags||[]).join(' ') + ' ' + (s.accessLink||'') + ' ' + (s.htmlCode||'') + ' ' + (s.appsScript||''))
-        .toLowerCase().includes(q);
+  function renderList(){
+    const q = elems.query.value.toLowerCase();
+    const catFilter = elems.filterCategory.value;
+    const tagFilter = elems.filterTags.value;
+
+    let filtered = snippets.filter(s => {
+      const matchQuery = !q || (
+        s.title + ' ' + 
+        (s.tags||[]).join(' ') + ' ' + 
+        (s.accessLink||'') + ' ' + 
+        (s.htmlCode||'') + ' ' + 
+        (s.appsScript||'') + ' ' +
+        (s.notes||'') + ' ' +
+        (s.category||'')
+      ).toLowerCase().includes(q);
+      
+      const matchCat = !catFilter || s.category === catFilter;
+      const matchTag = !tagFilter || (s.tags||[]).includes(tagFilter);
+      
+      return matchQuery && matchCat && matchTag;
     });
 
-    elems.count.textContent = filtered.length;
+    filtered = sortSnippets(filtered);
 
-    const allTags = new Set(); snippets.forEach(s=> (s.tags||[]).forEach(t=>allTags.add(t)));
-    elems.filterTags.innerHTML = '<option value="">Filtrar por tag</option>' + [...allTags].map(t=>`<option value="${t}">${t}</option>`).join('');
+    elems.list.innerHTML = '';
+
+    // Update filter dropdowns
+    const allCats = new Set(snippets.map(s=>s.category).filter(Boolean));
+    elems.filterCategory.innerHTML = '<option value="">Todas categorias</option>' + 
+      [...allCats].map(c=>`<option value="${c}">${c}</option>`).join('');
+
+    const allTags = new Set();
+    snippets.forEach(s=>(s.tags||[]).forEach(t=>allTags.add(t)));
+    elems.filterTags.innerHTML = '<option value="">Todas tags</option>' + 
+      [...allTags].map(t=>`<option value="${t}">${t}</option>`).join('');
+
+    // Render category chips
+    elems.categoryChips.innerHTML = [...allCats].map(c=>
+      `<div class="category-chip ${catFilter===c?'active':''}" data-category="${c}">${c}</div>`
+    ).join('');
 
     filtered.forEach(s => {
-      const item = document.createElement('div'); item.className = 'item';
-      const meta = document.createElement('div'); meta.className = 'meta';
-      const title = document.createElement('h3'); title.innerHTML = highlight(s.title, filterQuery);
-      const p = document.createElement('p'); p.innerHTML = `${s.tags && s.tags.length ? ('<strong>Tags:</strong> ' + highlight(s.tags.join(', '), filterQuery)+ ' — ') : '' } ${s.accessLink ? ('<strong>Link:</strong> <a href="'+s.accessLink+'" target="_blank">abrir</a>') : '' }`;
-      meta.appendChild(title); meta.appendChild(p);
+      const item = document.createElement('div');
+      item.className = 'item' + (selectedId===s.id?' selected':'');
+      item.onclick = () => loadToPreview(s.id);
+      
+      const meta = document.createElement('div');
+      meta.className = 'meta';
+      
+      const title = document.createElement('h3');
+      title.innerHTML = highlight(s.title, q);
+      
+      const p = document.createElement('p');
+      const parts = [];
+      if(s.category) parts.push(`<span class="tag">${s.category}</span>`);
+      if(s.tags?.length) parts.push(...s.tags.map(t=>`<span class="tag">${highlight(t,q)}</span>`));
+      p.innerHTML = parts.join('');
+      
+      meta.appendChild(title);
+      meta.appendChild(p);
 
-      const actions = document.createElement('div'); actions.className='actions';
-      const editBtn = document.createElement('button'); editBtn.className='small edit'; editBtn.textContent='Editar';
-      editBtn.onclick = () => loadToEdit(s.id);
+      const actions = document.createElement('div');
+      actions.className='actions';
+      
+      const editBtn = document.createElement('button');
+      editBtn.className='btn small warning';
+      editBtn.innerHTML='✏️';
+      editBtn.title = 'Editar';
+      editBtn.onclick = (e) => { e.stopPropagation(); loadToEdit(s.id); };
 
-      const delBtn = document.createElement('button'); delBtn.className='small danger'; delBtn.textContent='Remover';
-      delBtn.onclick = () => { if(confirm('Remover este snippet?')){ snippets = snippets.filter(x=>x.id!==s.id); saveStorage(); } };
+      const delBtn = document.createElement('button');
+      delBtn.className='btn small danger';
+      delBtn.innerHTML='🗑️';
+      delBtn.title = 'Remover';
+      delBtn.onclick = async (e) => {
+        e.stopPropagation();
+        if(confirm('❌ Remover este snippet permanentemente?')){
+          const success = await deleteSnippet(s.id);
+          if(success){
+            snippets = snippets.filter(x=>x.id!==s.id);
+            if(selectedId === s.id) clearForm();
+            renderList();
+            updateStats();
+            showToast('🗑️ Snippet removido');
+          }
+        }
+      };
 
-      actions.appendChild(editBtn); actions.appendChild(delBtn);
-      item.appendChild(meta); item.appendChild(actions);
+      actions.appendChild(editBtn);
+      actions.appendChild(delBtn);
+      item.appendChild(meta);
+      item.appendChild(actions);
       elems.list.appendChild(item);
     });
 
-    if(filtered.length===0){ elems.list.innerHTML = '<div style="padding:12px;color:var(--muted)">Nenhum snippet encontrado.</div>'; }
+    if(filtered.length===0){
+      elems.list.innerHTML = '<div style="padding:40px;text-align:center;color:var(--muted)">🔍 Nenhum snippet encontrado</div>';
+    }
   }
 
   function loadToEdit(id){
-    const s = snippets.find(x=>x.id===id); if(!s) return;
+    const s = snippets.find(x=>x.id===id);
+    if(!s) return;
+    
     editingId = s.id;
+    selectedId = s.id;
     elems.title.value = s.title;
+    elems.category.value = s.category || '';
     elems.tags.value = (s.tags||[]).join(', ');
     elems.accessLink.value = s.accessLink || '';
     elems.htmlCode.value = s.htmlCode || '';
     elems.appsScript.value = s.appsScript || '';
-    elems.saveBtn.textContent = 'Atualizar';
-    elems.previewContent.textContent = `Título: ${s.title}\nTags: ${s.tags.join(', ')}\n\n--- HTML ---\n${s.htmlCode}\n\n--- APPS SCRIPT ---\n${s.appsScript}`;
+    elems.notes.value = s.notes || '';
+    elems.saveBtn.innerHTML = '💾 Atualizar';
+    elems.duplicateBtn.style.display = 'inline-flex';
+    
+    loadToPreview(id);
+    renderList();
   }
 
+  function loadToPreview(id){
+    const s = snippets.find(x=>x.id===id);
+    if(!s) return;
+    
+    selectedId = s.id;
+    renderPreview(s);
+    renderList();
+    
+    elems.copyAllBtn.style.display = 'inline-flex';
+    elems.openLinkBtn.style.display = s.accessLink ? 'inline-flex' : 'none';
+  }
+
+  function renderPreview(s){
+    let content = '';
+    
+    switch(currentTab){
+      case 'html':
+        content = s.htmlCode || '// Nenhum código HTML';
+        break;
+      case 'script':
+        content = s.appsScript || '// Nenhum código Apps Script';
+        break;
+      case 'info':
+        content = `Título: ${s.title}\nCategoria: ${s.category||'N/A'}\nTags: ${(s.tags||[]).join(', ')||'Nenhuma'}\n\nLink: ${s.accessLink||'N/A'}\n\nNotas:\n${s.notes||'Sem notas'}\n\nCriado: ${new Date(s.createdAt).toLocaleString('pt-BR')}\nAtualizado: ${new Date(s.updatedAt).toLocaleString('pt-BR')}`;
+        break;
+      default:
+        content = `=== 📄 HTML ===\n${s.htmlCode||'// Vazio'}\n\n=== ⚙️ APPS SCRIPT ===\n${s.appsScript||'// Vazio'}\n\n=== 📝 NOTAS ===\n${s.notes||'Sem notas'}`;
+    }
+    
+    elems.previewContent.textContent = content;
+  }
+
+  function updateStats(){
+    elems.totalCount.textContent = snippets.length;
+    
+    const uniqueTags = new Set();
+    snippets.forEach(s=>(s.tags||[]).forEach(t=>uniqueTags.add(t)));
+    elems.tagCount.textContent = uniqueTags.size;
+    
+    const uniqueCats = new Set(snippets.map(s=>s.category).filter(Boolean));
+    elems.categoryCount.textContent = uniqueCats.size;
+  }
+
+  // Event Listeners
   elems.saveBtn.addEventListener('click', addOrUpdate);
   elems.newBtn.addEventListener('click', clearForm);
-  elems.query.addEventListener('input', e=> renderList(e.target.value));
-  elems.filterTags.addEventListener('change', e=> {
-    const tag = e.target.value; if(!tag) renderList(elems.query.value); else renderList(tag);
+  
+  elems.duplicateBtn.addEventListener('click', () => {
+    editingId = null;
+    elems.saveBtn.innerHTML = '💾 Salvar Cópia';
+    showToast('📋 Modo duplicação ativado');
   });
-  elems.exportBtn.addEventListener('click', ()=>{
+
+  elems.query.addEventListener('input', () => renderList());
+  elems.clearSearchBtn.addEventListener('click', () => {
+    elems.query.value = '';
+    elems.filterCategory.value = '';
+    elems.filterTags.value = '';
+    renderList();
+  });
+
+  elems.filterCategory.addEventListener('change', () => renderList());
+  elems.filterTags.addEventListener('change', () => renderList());
+
+  elems.categoryChips.addEventListener('click', e => {
+    if(e.target.classList.contains('category-chip')){
+      const cat = e.target.dataset.category;
+      elems.filterCategory.value = elems.filterCategory.value === cat ? '' : cat;
+      renderList();
+    }
+  });
+
+  elems.sortBtn.addEventListener('click', () => {
+    const orders = ['newest', 'oldest', 'alpha', 'category'];
+    const labels = ['Mais recentes', 'Mais antigos', 'A-Z', 'Por categoria'];
+    const idx = orders.indexOf(sortOrder);
+    sortOrder = orders[(idx + 1) % orders.length];
+    elems.sortLabel.textContent = labels[orders.indexOf(sortOrder)];
+    renderList();
+  });
+
+  // Preview tabs
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      currentTab = tab.dataset.tab;
+      if(selectedId){
+        const s = snippets.find(x=>x.id===selectedId);
+        if(s) renderPreview(s);
+      }
+    });
+  });
+
+  // Copy all content
+  elems.copyAllBtn.addEventListener('click', () => {
+    const s = snippets.find(x=>x.id===selectedId);
+    if(!s) return;
+    
+    const text = `${s.title}\n${'='.repeat(50)}\n\n=== HTML ===\n${s.htmlCode||''}\n\n=== APPS SCRIPT ===\n${s.appsScript||''}\n\n=== NOTAS ===\n${s.notes||''}`;
+    
+    navigator.clipboard.writeText(text).then(() => {
+      showToast('📋 Conteúdo copiado!');
+    }).catch(() => {
+      showToast('❌ Erro ao copiar');
+    });
+  });
+
+  // Open link
+  elems.openLinkBtn.addEventListener('click', () => {
+    const s = snippets.find(x=>x.id===selectedId);
+    if(s?.accessLink){
+      window.open(s.accessLink, '_blank');
+    }
+  });
+
+  // Export
+  elems.exportBtn.addEventListener('click', () => {
     const data = JSON.stringify(snippets, null, 2);
     const blob = new Blob([data], {type:'application/json'});
     const url = URL.createObjectURL(blob);
-    const a = document.createElement('a'); a.href = url; a.download = 'snippets_backup.json'; a.click();
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `snippets_backup_${Date.now()}.json`;
+    a.click();
     URL.revokeObjectURL(url);
+    showToast('⬇️ Backup exportado!');
   });
-  elems.importBtn.addEventListener('click', ()=>{
-    const inp = document.createElement('input'); inp.type='file'; inp.accept='.json';
-    inp.onchange = e => {
-      const file = e.target.files[0]; if(!file) return;
+
+  // Import
+  elems.importBtn.addEventListener('click', () => {
+    const inp = document.createElement('input');
+    inp.type='file';
+    inp.accept='.json';
+    inp.onchange = async e => {
+      const file = e.target.files[0];
+      if(!file) return;
+      
       const reader = new FileReader();
-      reader.onload = ev => {
-        try{
+      reader.onload = async ev => {
+        try {
           const imported = JSON.parse(ev.target.result);
           if(!Array.isArray(imported)) throw new Error('Formato inválido');
-          snippets = imported;
-          saveStorage();
-          alert('Importação concluída');
-        }catch(err){ alert('Erro ao importar: ' + err.message); }
+          
+          // Save all imported snippets
+          for(const snippet of imported){
+            if(!snippet.id) snippet.id = uid();
+            await saveSnippet(snippet);
+          }
+          
+          await loadSnippets();
+          showToast(`✅ ${imported.length} snippets importados!`);
+        } catch(err){
+          showToast('❌ Erro ao importar: ' + err.message);
+        }
       };
       reader.readAsText(file);
     };
     inp.click();
   });
 
-  renderList();
+  // Clear all
+  elems.clearAllBtn.addEventListener('click', async () => {
+    if(!confirm('⚠️ ATENÇÃO: Isso vai remover TODOS os snippets permanentemente. Deseja continuar?')) return;
+    if(!confirm('✋ Tem certeza ABSOLUTA? Esta ação não pode ser desfeita!')) return;
+    
+    try {
+      const result = await window.storage.list('snippet:');
+      if(result && result.keys){
+        for(const key of result.keys){
+          await window.storage.delete(key);
+        }
+      }
+      snippets = [];
+      clearForm();
+      renderList();
+      updateStats();
+      showToast('🗑️ Todos os snippets foram removidos');
+    } catch(e){
+      showToast('❌ Erro ao limpar dados');
+    }
+  });
+
+  // Theme toggle
+  elems.themeToggle.addEventListener('click', () => {
+    const body = document.body;
+    const current = body.getAttribute('data-theme');
+    const newTheme = current === 'dark' ? 'light' : 'dark';
+    body.setAttribute('data-theme', newTheme);
+    localStorage.setItem('theme', newTheme);
+    showToast(newTheme === 'dark' ? '🌙 Tema escuro' : '☀️ Tema claro');
+  });
+
+  // Load saved theme
+  const savedTheme = localStorage.getItem('theme') || 'dark';
+  document.body.setAttribute('data-theme', savedTheme);
+
+  // Keyboard shortcuts
+  document.addEventListener('keydown', e => {
+    // Ctrl/Cmd + S to save
+    if((e.ctrlKey || e.metaKey) && e.key === 's'){
+      e.preventDefault();
+      addOrUpdate();
+    }
+    // Ctrl/Cmd + N for new
+    if((e.ctrlKey || e.metaKey) && e.key === 'n'){
+      e.preventDefault();
+      clearForm();
+    }
+    // ESC to clear form
+    if(e.key === 'Escape'){
+      clearForm();
+    }
+  });
+
+  // Initialize
+  loadSnippets();
 </script>
 </body>
 </html>
